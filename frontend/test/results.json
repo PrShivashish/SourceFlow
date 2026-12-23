@@ -1,0 +1,121 @@
+[
+  {
+    "scenario": "Clean import",
+    "passed": true,
+    "requests": 5,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [],
+      "included": 3,
+      "excluded": []
+    }
+  },
+  {
+    "scenario": "Excluded by user",
+    "passed": true,
+    "requests": 5,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [],
+      "included": 2,
+      "excluded": [
+        "README.md"
+      ]
+    }
+  },
+  {
+    "scenario": "Partial accepted",
+    "passed": true,
+    "requests": 5,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [
+        "src/close.ts"
+      ],
+      "included": 2,
+      "excluded": []
+    }
+  },
+  {
+    "scenario": "Retry at original revision",
+    "passed": true,
+    "requests": 6,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [],
+      "included": 3,
+      "excluded": []
+    }
+  },
+  {
+    "scenario": "Repeated failure and session restore",
+    "passed": true,
+    "requests": 6,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [
+        "src/close.ts"
+      ],
+      "included": 2,
+      "excluded": []
+    }
+  },
+  {
+    "scenario": "Missing and excluded together",
+    "passed": true,
+    "requests": 5,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [
+        "src/close.ts"
+      ],
+      "included": 1,
+      "excluded": [
+        "README.md"
+      ]
+    }
+  },
+  {
+    "scenario": "Partial multipart",
+    "passed": true,
+    "requests": 5,
+    "report": {
+      "revision": "57fcf66c9b5077eab46a3e71783bfa6e23c867fa",
+      "missing": [
+        "src/close.ts"
+      ],
+      "included": 2,
+      "excluded": []
+    }
+  },
+  {
+    "scenario": "Reset before approval",
+    "passed": true,
+    "requests": 5,
+    "report": null
+  },
+  {
+    "scenario": "All loaded files filtered out",
+    "passed": true,
+    "requests": 5,
+    "report": null
+  },
+  {
+    "scenario": "No downloads",
+    "passed": true,
+    "requests": 5,
+    "report": null
+  },
+  {
+    "scenario": "Missing root ignore rules block continuation",
+    "passed": true,
+    "requests": 6,
+    "report": null
+  },
+  {
+    "scenario": "Truncated tree",
+    "passed": true,
+    "requests": 2,
+    "report": null
+  }
+]

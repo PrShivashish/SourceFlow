@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SourceFlow 2.0 · Import recovery lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#171832;background:#f4f5fa;font:16px/1.55 system-ui,sans-serif}main{display:grid;grid-template-columns:1fr 430px;gap:6%;max-width:1110px;align-items:center;min-height:100vh;margin:auto;padding:30px 4%}header{font-size:14px;font-weight:650;letter-spacing:.4px;color:#6043ae;display:flex;align-items:center;gap:12px}h1{font-size:clamp(32px,3.8vw,54px);line-height:1.06;letter-spacing:-.05em;margin:26px 0 14px}p{color:#4b5069;margin:10px 0 20px}button{display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1px solid #d4d6e5;border-radius:12px;color:#30334a;font:inherit;font-weight:550;padding:11px 14px;width:100%;margin:7px 0;cursor:pointer}button:hover{background:#fff}button[aria-pressed=true]{background:white;border-color:#8461de;color:#5037a3;box-shadow:0 4px 14px #43388010}button b{font-size:12px;color:#656780}button:after{content:"→";margin-left:auto}button[aria-pressed=true]:after{content:"●";color:#744cd6}#guide{font-size:15px;min-height:70px;margin:16px 0 0}iframe{display:block;width:100%;height:clamp(570px,84vh,810px);border:7px solid #242636;border-radius:24px;background:#0a0f19;box-shadow:0 25px 54px #25214126}footer{margin-top:18px;color:#5e627c;font-size:12px}code{font-size:.95em}@media(max-width:870px){main{grid-template-columns:1fr;max-width:570px;gap:24px}iframe{height:670px}}@media(max-width:410px){main{padding:22px 12px}iframe{border-width:3px}}
+</style></head><body><main><section><header><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" aria-hidden="true" viewBox="0 0 128 128">
+  <rect x="2" y="2" width="124" height="124" rx="32" fill="#6842cf" stroke="#967afa" stroke-width="3"/>
+  <path d="M92 36H51a14 14 0 0 0 0 28h26a14 14 0 0 1 0 28H36" fill="none" stroke="white" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="92" cy="36" r="10" fill="#86f4ce"/>
+  <circle cx="36" cy="92" r="10" fill="#86f4ce"/>
+</svg> SourceFlow 2.0  /  Interactive case study</header>
+<h1>One missing file changes the answer.</h1><p>An order has shipped, but an open dispute can still prevent it from closing. What happens if the assistant never sees that rule?</p>
+<div id="cases" aria-label="Choose a scenario"></div><p id="guide" aria-live="polite"></p>
+<footer>Shivashish Prusty · Local React demo with simulated GitHub responses.<br>Smart Mode is off for this walkthrough. The extension enables it by default.</footer></section>
+<iframe title="SourceFlow side panel"></iframe></main>
+<script>
+const frame=/* APP_FRAME */;
+const scenarios=[
+['retry','Recover a missing file','Choose Process Repository, then Retry missing files. Look for src/close.ts in the preview.'],
+['persistent','Continue with partial context','Retry once, then continue with partial context. Read the warning that travels with the copied prompt.'],
+['excluded','Compare a deliberate exclusion','Process the repository. The sample .gitignore excludes close.ts. Inspect the filter list and compare with the failure state.'],
+['clean','Review a clean import','Process the repository. All three files should reach the preview directly.'],
+['total','Handle a failed import','Process the repository. No files arrive. Check that no copy action is available.']]
+const cases=document.querySelector('#cases')
+scenarios.forEach(([key,label,guide],i)=>{
+const button=document.createElement('button')
+button.innerHTML='<b>0'+(i+1)+'</b>'+label
+button.onclick=()=>{for(const b of cases.children)b.setAttribute('aria-pressed',String(b===button));document.querySelector('#guide').textContent=guide; document.querySelector('iframe').srcdoc=frame.replace('SCENARIO',key)}
+cases.appendChild(button)
+})
+cases.firstChild.click()
+</script></body></html>

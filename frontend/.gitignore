@@ -38,3 +38,5 @@ frontend/*.local
 backend/dist/
 backend/build/
 *.spec
+build-review/
+demo-output/

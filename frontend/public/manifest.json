@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Source Flow",
-  "version": "1.0.0",
-  "description": "Intelligently package projects into a single prompt for any LLM.",
+  "name": "SourceFlow",
+  "version": "2.0.0",
+  "minimum_chrome_version": "116",
+  "description": "Review files from a local folder or public GitHub repository, recover failed downloads and copy a prompt for your AI assistant.",
   "action": {
     "default_icon": {
       "16": "icon16.png",
@@ -15,19 +16,16 @@
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  
   "background": {
     "service_worker": "background.js"
   },
-
   "permissions": [
-    "sidePanel"
+    "sidePanel",
+    "storage"
   ],
-
   "side_panel": {
     "default_path": "index.html"
   },
-
   "host_permissions": [
     "https://api.github.com/",
     "https://raw.githubusercontent.com/"

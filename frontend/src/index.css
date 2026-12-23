@@ -1,8 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
 }
 
 @keyframes fade-in-fast {
@@ -46,3 +45,29 @@ body {
   background-color: rgb(71 85 105);
 }
 
+
+button:focus-visible, summary:focus-visible { outline: 2px solid #c4b5fd; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+@theme {
+  --color-purple-600: #6742cd;
+  --color-purple-500: #7651df;
+  --color-violet-600: #6742cd;
+  --color-violet-700: #7651df;
+  --color-slate-900: #151c2d;
+  --color-slate-800: #212b41;
+  --color-slate-700: #303d56;
+}
+body { background:#0d1221; color-scheme:dark; }
+button:not(:disabled), summary { cursor:pointer }
+.brand { display:flex; gap:10px; align-items:center; margin-bottom:18px; padding:2px 0 16px; border-bottom:1px solid #283248 }
+.brand h1 { font-size:18px; font-weight:650; letter-spacing:-.04em; color:white }
+.version { margin-left:auto; color:#b2bdd2; font:12px ui-monospace,Consolas,monospace }
+.source-tab { padding:10px 4px; border-radius:6px; font-size:14px; font-weight:550; color:#aab7d1 }
+.source-tab[aria-pressed=true] { color:white; background:#293653 }
+.file-list { max-height:150px; overflow:auto; margin-top:8px; background:#151c2d; border-radius:8px; font:13px/1.5 ui-monospace,Consolas,monospace; overflow-wrap:anywhere }
+.file-list li {padding:10px 12px}
+.file-list li + li {border-top:1px solid #283248}
+summary {padding:7px 0}
+input:focus-visible,textarea:focus-visible {outline:2px solid #b9a6ff;outline-offset:2px}
+@media(max-width:360px){[role=dialog] h3{font-size:16px} [role=dialog] button{font-size:13px}}

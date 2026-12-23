@@ -1,7 +1,47 @@
 import { describe, it, expect } from 'vitest';
-import { processProject, type FilePayload } from './engine';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { formatChunk } from './engine';
+import type { FilePayload, ProcessedOutput } from './types';
+
+// Execute the very same script that Chrome launches in the side panel.
+function processProject(
+  files: FilePayload[],
+  projectName: string,
+  customIgnorePatterns: string[],
+  gitignoreContent = '',
+) {
+  const script = readFileSync('public/worker.js', 'utf8');
+  const messages: { type: string; payload: ProcessedOutput }[] = [];
+  const worker = {
+    postMessage: messages.push.bind(messages),
+    onmessage: (event: unknown) => {
+      void event;
+    },
+  };
+  runInNewContext(script, { self: worker });
+  worker.onmessage({ data: { files, projectName, customIgnorePatterns, gitignoreContent } });
+  const result = messages.at(-1);
+  if (!result || result.type !== 'SUCCESS') throw Error('Processing failed');
+  return result.payload;
+}
 
 describe('processProject Engine', () => {
+  it('excludes compressed archives without hiding notes about them', () => {
+    const result = processProject(
+      [
+        { path: 'src/backups/db.tar.gz', content: 'archive bytes' },
+        { path: 'logs.GZ', content: 'compressed log' },
+        { path: 'db.tar.gz.md', content: 'Restore instructions' },
+      ],
+      'sample',
+      [],
+    );
+    const prompt = formatChunk(result.chunks[0]);
+    expect(prompt).toContain('Restore instructions');
+    expect(prompt).not.toContain('archive bytes');
+    expect(prompt).not.toContain('compressed log');
+  });
 
   it('should create a basic project tree and content', () => {
     const files: FilePayload[] = [
@@ -13,21 +53,17 @@ describe('processProject Engine', () => {
 
     const result = processProject(files, projectName, ignorePatterns);
 
-    // Check 1: Make sure the project tree looks correct
     expect(result.tree).toContain('test-project');
     expect(result.tree).toContain('├── README.md');
     expect(result.tree).toContain('└── src/');
     expect(result.tree).toContain('└── index.js');
 
-    // Check 2: Make sure it's not chunked for a small project
     expect(result.isChunked).toBe(false);
 
-    // Check 3: Make sure there's only one chunk
     expect(result.chunks.length).toBe(1);
 
-    // Check 4: Make sure the file content is included correctly
-    const readmeContent = result.chunks[0].parts.find(p => p.path === 'README.md');
-    const indexJsContent = result.chunks[0].parts.find(p => p.path === 'src/index.js');
+    const readmeContent = result.chunks[0].parts.find((p) => p.path === 'README.md');
+    const indexJsContent = result.chunks[0].parts.find((p) => p.path === 'src/index.js');
     expect(readmeContent?.content).toBe('# My Project');
     expect(indexJsContent?.content).toBe('console.log("hello");');
   });
@@ -44,54 +80,58 @@ describe('processProject Engine', () => {
 
     const result = processProject(files, projectName, ignorePatterns);
 
-    // Check 1: Make sure the ignored files are NOT in the tree
     expect(result.tree).not.toContain('.env');
     expect(result.tree).not.toContain('node_modules');
 
-    // Check 2: Make sure the good files ARE in the tree
     expect(result.tree).toContain('package.json');
     expect(result.tree).toContain('src/');
     expect(result.tree).toContain('app.js');
 
-    // Check 3: Make sure the content of ignored files is not included
-    const envFile = result.chunks[0].parts.find(p => p.path === '.env');
-    const nodeModuleFile = result.chunks[0].parts.find(p => p.path === 'node_modules/react/index.js');
+    const envFile = result.chunks[0].parts.find((p) => p.path === '.env');
+    const nodeModuleFile = result.chunks[0].parts.find(
+      (p) => p.path === 'node_modules/react/index.js',
+    );
     expect(envFile).toBeUndefined();
     expect(nodeModuleFile).toBeUndefined();
   });
 
-  // FINAL TEST! This checks our custom rules.
   it('should use custom and .gitignore rules to ignore files', () => {
     const files: FilePayload[] = [
       { path: 'index.js', content: 'console.log("run");' },
-      { path: 'data.log', content: 'log data' }, // Should be ignored by custom rule
-      { path: 'dist/bundle.js', content: 'minified code' }, // Should be ignored by .gitignore rule
+      { path: 'data.tmp', content: 'log data' }, // Should be ignored by custom rule
+      { path: 'generated/bundle.js', content: 'minified code' }, // Should be ignored by .gitignore rule
     ];
     const projectName = 'custom-ignore-test';
-    
-    // These are like the rules a user would type in the settings.
-    const customIgnorePatterns = ['*.log']; 
-    
-    // This is like the content of a .gitignore file in the project.
-    const gitignoreContent = 'dist/';
 
-    const allIgnoreRules = [
-        ...customIgnorePatterns,
-        ...gitignoreContent.split('\n')
-    ];
+    const customIgnorePatterns = ['*.tmp'];
 
-    const result = processProject(files, projectName, allIgnoreRules);
+    const gitignoreContent = 'generated/';
 
-    // Check 1: Make sure the ignored files are NOT in the results
-    expect(result.tree).not.toContain('data.log');
-    expect(result.tree).not.toContain('dist/');
-    const logFile = result.chunks[0].parts.find(p => p.path === 'data.log');
+    const result = processProject(files, projectName, customIgnorePatterns, gitignoreContent);
+    expect(result.tree).not.toContain('data.tmp');
+    expect(result.tree).not.toContain('generated/');
+    const logFile = result.chunks[0].parts.find((p) => p.path === 'data.tmp');
     expect(logFile).toBeUndefined();
 
-    // Check 2: Make sure the good file IS in the results
     expect(result.tree).toContain('index.js');
-    const goodFile = result.chunks[0].parts.find(p => p.path === 'index.js');
+    const goodFile = result.chunks[0].parts.find((p) => p.path === 'index.js');
     expect(goodFile).toBeDefined();
   });
+});
 
+it('filters common secret files, binary data and rooted Windows line endings', () => {
+  const paths = ['.env.local', 'prod.pem', 'PHOTO.PNG', 'data/a.csv', 'main.ts', 'binary'];
+  const files = paths.map((path) => ({ path, content: path === 'binary' ? 'abc\0' : 'sample' }));
+  const output = processProject(files, 'fixture', [], '/data/a.csv\r\n');
+  expect(output.chunks[0].parts.filter((p) => p.type === 'code').map((p) => p.path)).toEqual([
+    'Project Structure',
+    'main.ts',
+  ]);
+});
+
+it('preserves triple fences inside documentation', () => {
+  const ticks = String.fromCharCode(96).repeat(3);
+  expect(formatChunk({ parts: [{ type: 'code', path: 'sample.md', content: ticks }] })).toContain(
+    ticks + String.fromCharCode(96),
+  );
 });
