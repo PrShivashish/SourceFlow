@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "postbuild": "node test/demo.cjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "test:recovery": "node test/recovery.cjs",

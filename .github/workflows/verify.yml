@@ -17,4 +17,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: node frontend/test/demo.cjs
+      - name: Check the hosted walkthrough against the offline build
+        run: |
+          node frontend/test/demo.cjs --web
+          cmp frontend/demo-output/SourceFlow-Demo.html frontend/dist/demo/index.html
+          grep -q 'Recover a missing file' frontend/dist/demo/index.html

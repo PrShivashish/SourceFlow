@@ -53,3 +53,9 @@ fs.writeFileSync(
   'demo-output/SourceFlow-Demo.html',
   shell.replace('/* APP_FRAME */', () => JSON.stringify(frame).replace(/</g, '\\u003c')),
 );
+
+// Keep the standalone walkthrough out of the unpacked extension.
+if (process.env.VERCEL === '1' || process.argv.includes('--web')) {
+  fs.mkdirSync('dist/demo', { recursive: true });
+  fs.copyFileSync('demo-output/SourceFlow-Demo.html', 'dist/demo/index.html');
+}

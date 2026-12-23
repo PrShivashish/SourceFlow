@@ -1,12 +1,18 @@
 # <img src="docs/mark.svg" width="32" alt=""> SourceFlow 2.0
 
+**[Launch the interactive demo →](https://source-flow-black.vercel.app/demo/)** · Five scenarios · No sign-in, installation or GitHub quota required
+
+An order has shipped. Why can’t the buyer close it? Choose **Process Repository**, then **Retry missing files**. Look for the dispute rule in `src/close.ts`. Compare that with a file excluded on purpose.
+
+[![Interactive demo showing a missing file and the two recovery choices](docs/screens/walkthrough.png)](https://source-flow-black.vercel.app/demo/)
+
+The demo runs the real interface and file processor against simulated responses. [Open the live app](https://source-flow-black.vercel.app/) to use your own project.
+
 SourceFlow turns a public GitHub repository or local folder into a Markdown prompt for a coding assistant. The Chrome side panel shows which files made it into the prompt, which you filtered out and which failed to load.
 
 **Beta** · [Try the prototype](https://www.figma.com/proto/gSvqbKjxkPnWJktVYhABGq/SourceFlow-2.0-%E2%80%94-Review-and-recover-missing-files?node-id=2-170&p=f&scaling=min-zoom&content-scaling=fixed&page-id=2%3A2&starting-point-node-id=2%3A170) · [Product decisions](#how-i-made-the-product-decision) · [Run locally](#try-it-locally)
 
 ## What happens when one file is missing?
-
-An order has shipped, but the buyer still can’t close it. The order record looks fine. A separate file, `src/close.ts`, checks for open disputes. If the download skips that file, the assistant never sees the rule.
 
 In [four controlled imports](docs/baseline.json), a failed download and an intentional exclusion produced identical previews. I wanted developers to catch the difference without adding a confirmation step to every successful import.
 
