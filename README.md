@@ -63,3 +63,21 @@ The GitHub path supports up to 1,000 blobs and declines a truncated tree or a su
 **Review before sharing.** Default filters cover common environment files, dependency folders and binary formats. The root ignore file and custom rules support a subset of Git patterns. Nested rules, negation and every possible secret format are outside the current scope. A copy action on a single file copies that file alone. Full prompts and multipart prompts carry missing-file warnings.
 
 [MIT license](LICENSE.md) · [Report a problem](https://github.com/PrShivashish/SourceFlow/issues)
+
+---
+
+<!-- project-guide -->
+## Source map
+
+[**Open live project**](https://source-flow-black.vercel.app/) · [Try the recovery demo](https://source-flow-black.vercel.app/demo/) · [Browse source](https://github.com/PrShivashish/SourceFlow/tree/main) · [Commit history](https://github.com/PrShivashish/SourceFlow/commits/main/)
+
+Compare intentionally excluded files with failed imports in the interactive walkthrough. The design notes and QA material explain the recovery path.
+
+<details>
+<summary><strong>Follow the implementation</strong></summary>
+
+[docs](./docs) → [qa](./qa) → [frontend](./frontend)
+
+</details>
+
+<!-- /project-guide -->
